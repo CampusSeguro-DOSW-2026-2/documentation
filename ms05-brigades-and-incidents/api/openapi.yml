@@ -916,6 +916,7 @@ paths:
       - $ref: '#/components/parameters/UserPermissionHeader'
       - $ref: '#/components/parameters/UserRoleHeader'
       - $ref: '#/components/parameters/CorrelationIdHeader'
+      - $ref: '#/components/parameters/IdempotencyKeyHeader'
     post:
       tags:
         - Incidentes
@@ -926,6 +927,13 @@ paths:
         ubicacion en MS02 y determina el estado inicial (`REPORTADO` si no hay
         brigadistas asignados a la ubicacion, o `ASIGNADO` si hay brigadistas
         disponibles en la zona). Requiere `ms05:incident:report`.
+
+        Con la cabecera opcional `Idempotency-Key`, un envio repetido devuelve el
+        incidente ya creado con esa llave (mismo `idIncidente`) en vez de
+        duplicarlo. La usa MS04 al registrar la solicitud de asistencia del
+        check-in, para que su reenvio tras un timeout no cree un duplicado. Si la
+        llave ya la uso otra solicitud de otro usuario u otro evento, responde
+        `409`.
       x-permiso: ms05:incident:report
       x-roles:
         - ESTUDIANTE
@@ -950,7 +958,7 @@ paths:
                   descripcion: Desmayo en el laboratorio 204 durante evacuacion.
       responses:
         '200':
-          description: Incidente registrado exitosamente.
+          description: Incidente registrado exitosamente, o el ya creado con la misma `Idempotency-Key`.
           content:
             application/json:
               schema:
@@ -963,6 +971,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 
   /api/v1/incidentes/eventos/{eventoId}/consulta:
     parameters:
@@ -1816,6 +1826,18 @@ components:
         type: string
         format: uuid
         example: 11111111-1111-4111-8111-111111111111
+    IdempotencyKeyHeader:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: |
+        Llave de idempotencia del emisor. Si se repite el registro con la misma
+        llave, MS05 devuelve el incidente ya creado en vez de duplicarlo. La usa
+        MS04 al registrar la solicitud de asistencia del check-in.
+      schema:
+        type: string
+        maxLength: 100
+        example: 0b6f6a7e-6f1b-4a0c-9c1e-2f5d8a1b7c30
 
   responses:
     BadRequest:
