@@ -212,7 +212,7 @@ Donde aparecen dos nombres, el primero es el de las rutas internas de MS06 (came
 | Check-in solo con el evento `EN_EJECUCION` ([RN-MS04-05](1_requirements.md#rn-ms04-05), [RN-MS04-19](1_requirements.md#rn-ms04-19)) | Servicio: lee `eventos.estado` con bloqueo (`SELECT … FOR SHARE`) en la misma transacción del check-in; si no es `EN_EJECUCION`, responde 409. Como el cambio de estado usa `FOR UPDATE`, un check-in en curso termina antes de que `FINALIZADO` se confirme y ninguno se cuela después. |
 | Sin escrituras sobre eventos `FINALIZADO` ([RN-MS04-17](1_requirements.md#rn-ms04-17)) | Servicio: `FINALIZADO` no admite ninguna otra transición ni check-ins nuevos; sus filas no se modifican ni se eliminan. |
 | Una solicitud de asistencia por usuario y evento ([RN-MS04-11](1_requirements.md#rn-ms04-11)) | BD: UNIQUE (`evento_id`, `usuario_id`) en `solicitudes_asistencia`. |
-| Sin solicitudes duplicadas en MS05 al reenviar ([RN-MS04-12](1_requirements.md#rn-ms04-12)) | Servicio: MS05 no ofrece una llave de idempotencia por check-in, así que MS04 guarda una sola solicitud por usuario y evento (UNIQUE de la fila anterior) y reenvía solo las que están en `PENDIENTE_ENVIO`. |
+| Sin solicitudes duplicadas en MS05 al reenviar ([RN-MS04-12](1_requirements.md#rn-ms04-12)) | Servicio: MS04 guarda una sola solicitud por usuario y evento (UNIQUE de la fila anterior), reenvía solo las que están en `PENDIENTE_ENVIO` y envía el id de la solicitud en `Idempotency-Key`; MS05 devuelve el incidente ya creado con esa llave. |
 | Identidad solo por cabeceras ([RN-MS04-06](1_requirements.md#rn-ms04-06)) | Servicio: `usuario_id` se toma de `X-User-Id`. |
 | Rutas internas solo para `ms06` ([RN-MS04-23](1_requirements.md#rn-ms04-23)) | Servicio: valida `X-Service-Name`. |
 
